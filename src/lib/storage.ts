@@ -1,3 +1,4 @@
+import { validAvatar } from './avatar'
 import { freshRating } from './ability'
 import { migrateMistakes } from './mistakes'
 import type { MistakeEntry, Progress, Rating, WordState } from './types'
@@ -29,7 +30,7 @@ export function loadProgress(accountId: string): Progress {
       stars: o?.stars && typeof o.stars === 'object' ? o.stars : {},
       history: Array.isArray(o?.history) ? o.history : [],
       tab: ['m', 'r', 'v'].includes(o?.tab) ? o.tab : 'm',
-      avatar: typeof o?.avatar === 'string' ? o.avatar : base.avatar,
+      avatar: validAvatar(o?.avatar) ? o.avatar : base.avatar,
       answered: Number(o?.answered) || 0,
       correctTotal: Number(o?.correctTotal) || 0,
       mistakeBook:

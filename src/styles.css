@@ -709,3 +709,46 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @keyframes wrin{from{opacity:0;transform:translateY(24px) scale(.97)}}
 .soonbox .lead{font-size:18px}
 @media(max-width:860px){.side-nav ul.phone-only{display:grid;grid-template-columns:repeat(5,1fr);width:100%}.side-nav{overflow:visible}.side-nav .navbtn{min-height:0;padding:6px 4px}}
+
+/* ===== Аватарки: шаблоны, конструктор, своё фото (идея сокомандника) ===== */
+.ava-photo{object-fit:cover;background:var(--soft)}
+.avapick .ava-photo{width:100%;height:auto;aspect-ratio:1}
+.vapicker h3{margin-top:28px}
+.vatabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.vatab{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:border-color .15s,transform .15s}
+.vatab:hover{transform:translateY(-2px)}
+.vatab[aria-selected=true]{border-color:var(--gold);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.vamake{display:grid;grid-template-columns:minmax(180px,220px) 1fr;gap:24px;align-items:start}
+.vaprev{position:sticky;top:16px;background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.vaprev .ava,.vaphoto .ava{box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--az)}
+.vaprev p{margin:0}
+.vactl h4{margin:18px 0 8px;font-size:15px;color:var(--mut);font-weight:700}
+.vactl h4:first-child{margin-top:0}
+.vaopts{display:flex;flex-wrap:wrap;gap:8px}
+.vaopt{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:16px;padding:8px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:76px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.1;transition:transform .15s,border-color .15s}
+.vaopt:hover{transform:translateY(-2px)}
+.vaopt[aria-checked=true],.vasw[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.vaswatches{display:flex;flex-wrap:wrap;gap:8px}
+.vasw{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;position:relative;transition:transform .12s}
+.vasw:hover{transform:scale(1.1)}
+.vasw[aria-checked=true],.vasw-own.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--gold)}
+.vasw-own{display:inline-grid;place-items:center;background:conic-gradient(#ff6fb5,#ffc72c,#5ee0c1,#7db8ff,#a78bfa,#ff6fb5);overflow:hidden}
+.vasw-own input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.vasw-own span{font-weight:900;color:#1b1140;font-size:18px;pointer-events:none;text-shadow:0 0 3px #fff}
+.vasw:focus-visible,.vaopt:focus-visible,.vatab:focus-visible,.vasw-own:focus-within{outline:3px solid var(--az);outline-offset:2px}
+.vaphoto{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:520px}
+.vaphoto p{margin:0}
+.vaerr{color:var(--no);font-weight:700}
+@keyframes avapop{0%{transform:scale(.86)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes avaled{0%,100%{opacity:1}50%{opacity:.35}}
+.vaprev .ava{animation:avapop .35s cubic-bezier(.3,1.4,.5,1)}
+.vaprev .ava-led,.profhead .ava-led,.profava .ava-led{animation:avaled 1.6s ease-in-out infinite}
+@media (max-width:720px){.vamake{grid-template-columns:1fr}.vaprev{position:static}}
+
+/* ===== Переход «шторкой» между экранами (идея сокомандника) ===== */
+.shtr{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:all;cursor:progress}
+.shtr-l{position:absolute;inset:0;transform:translateY(100%);will-change:transform}
+.shtr-dark{background:#6b3ff0}
+.shtr-light{background:#cbb8ff}
+.shtr-light span{position:absolute;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(18px,3.2vw,34px);color:#6b3ff0;opacity:.32;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.vaprev .ava,.vaprev .ava-led,.profhead .ava-led,.profava .ava-led{animation:none}}

@@ -50,6 +50,8 @@ React 19 + TypeScript + Vite, Vitest. No backend yet; progress in localStorage (
 - `src/lib/plan.ts` — Road to 1600 + Today's Mission. `src/lib/vocab.ts` + `src/content/vocab.ts` WORDS — Vocabulary 2.0 SRS (96 words).
 - `src/content/bridge.ts` — English Bridge (stem translations ru/kk, math glossary, transitions). `src/content/tutor.ts` — prepared tutor text per unit (trap/method/desmos, ru+kk; a test checks every unit). Live AI tutor needs a server (API key must never ship in the app).
 - `src/lib/achievements.ts` (18 badges, granted in App effect, stored in progress.badges), `src/lib/wrapped.ts` + `Wrapped.tsx` (SAT Wrapped slides). Menu: 11 items in 4 groups (`Shell.tsx` GROUPS); phone = 4 items + «Ещё» sheet. Battle/Leaderboard are «скоро» pages until a server exists.
+- Avatars: `src/lib/avatar.ts` ids `a1…a12` (old), `c:<char>.<bg>.<body>.<hat>.<face>.<neck>` (builder: blob/cat/robot/fox/bear/penguin), `p:data:image/…` (own photo, 256px JPEG, local only). Picker `AvatarPicker.tsx` (tabs Шаблоны/Конструктор/Своё фото). Idea and drawings from teammate's v0.8 patch.
+- Screen change animation: `src/lib/transition.ts` `transition(cb)` (two layers slide up, swap screen, slide down; reduced-motion = instant). Used in App start/goPage/exit/startMock.
 - Release: bump version → push to main of github.com/sanco2010-collab/vershina → Pages deploys → desktop apps self-update.
 - `src/components/` — screens. `src/styles.css` — all styles (CSS variables, light/dark via light-dark()).
 

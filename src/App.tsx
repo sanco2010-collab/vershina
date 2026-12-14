@@ -1,3 +1,4 @@
+import { transition } from './lib/transition'
 import { useEffect, useMemo, useState } from 'react'
 import { AuthScreen } from './components/AuthScreen'
 import { CheckPicker } from './components/CheckPicker'
@@ -105,17 +106,24 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
     return () => clearTimeout(id)
   }, [toast])
 
-  const start = (s: Session) => {
-    setSession(s)
-    setSessionKey(k => k + 1)
-    setView('session')
-    window.scrollTo(0, 0)
-  }
+  const start = (s: Session) =>
+    transition(() => {
+      setSession(s)
+      setSessionKey(k => k + 1)
+      setView('session')
+      window.scrollTo(0, 0)
+    })
 
   const goPage = (p: Page) => {
-    setPage(p)
-    setView('page')
-    window.scrollTo(0, 0)
+    if (view === 'page' && p === page) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    transition(() => {
+      setPage(p)
+      setView('page')
+      window.scrollTo(0, 0)
+    })
   }
 
   const openUnitOf = (t: Track, i: number) => {
@@ -186,14 +194,17 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
     return { credited, score: estimateScore(n) }
   }
 
-  const exit = (tab?: Track) => {
+  const exit = (tab?: Track) => transition(() => {
     const kind = session?.kind
     setSession(null)
     if (tab) setProgress(p => ({ ...p, tab }))
     if (!progress.placed && kind !== 'placement') setView('welcome')
-    else goPage(kind === 'review' ? 'mistakes' : kind === 'placement' ? 'home' : page)
+    else {
+      setPage(kind === 'review' ? 'mistakes' : kind === 'placement' ? 'home' : page)
+      setView('page')
+    }
     window.scrollTo(0, 0)
-  }
+  })
 
   const retry = () => {
     if (!session) return
@@ -205,12 +216,13 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
   }
 
   const score = estimateScore(progress)
-  const startMock = (k: MockKind) => {
-    setMockKind(k)
-    setSessionKey(x => x + 1)
-    setView('mock')
-    window.scrollTo(0, 0)
-  }
+  const startMock = (k: MockKind) =>
+    transition(() => {
+      setMockKind(k)
+      setSessionKey(x => x + 1)
+      setView('mock')
+      window.scrollTo(0, 0)
+    })
   const finishMock = (answers: MockAnswer[], result: MockResult) =>
     setProgress(p => {
       const touched = answers.length ? touchStreak(p) : p
@@ -232,7 +244,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
           userName={userName}
           theme={theme}
           onTheme={onTheme}
-          onCheck={() => setView('pick')}
+          onCheck={() => transition(() => setView('pick'))}
           onLang={onLang}
           onLogOut={onLogOut}
         >
@@ -290,7 +302,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
           {page === 'profile' && <Profile progress={progress} userName={userName} email={email} onAvatar={a => setProgress(p => ({ ...p, avatar: a }))} onWrapped={() => setWrappedOpen(true)} />}
         </Shell>
       )}
-      {view === 'pick' && <CheckPicker onPick={tracks => start(checkSession(tracks))} onBack={() => setView('page')} />}
+      {view === 'pick' && <CheckPicker onPick={tracks => start(checkSession(tracks))} onBack={() => transition(() => setView('page'))} />}
       {view === 'session' && session && (
         <SessionScreen
           key={sessionKey}
