@@ -7,10 +7,18 @@ import '@fontsource/golos-text/800.css'
 import '@fontsource/unbounded/600.css'
 import '@fontsource/unbounded/700.css'
 import '@fontsource/unbounded/800.css'
+import '@fontsource/caveat/700.css'
+import '@fontsource/jetbrains-mono/500.css'
+import '@fontsource/jetbrains-mono/700.css'
+import '@fontsource/jetbrains-mono/800.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
+import './skin-notebook.css'
+import { applySkin, loadSkin } from './lib/skin'
+
+applySkin(loadSkin())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

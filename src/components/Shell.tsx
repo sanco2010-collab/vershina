@@ -10,7 +10,7 @@ import { Flame } from './Streak'
 import { activeToday, liveStreak } from '../lib/progress'
 import { Logo } from './Scene'
 
-export type Page = 'home' | 'map' | 'bank' | 'mocks' | 'mistakes' | 'vocab' | 'tutor' | 'battle' | 'analytics' | 'leaders' | 'profile'
+export type Page = 'home' | 'map' | 'bank' | 'mocks' | 'mistakes' | 'vocab' | 'tutor' | 'battle' | 'analytics' | 'leaders' | 'profile' | 'streak'
 
 interface Props {
   page: Page
@@ -138,9 +138,9 @@ export function Shell({ page, onPage, progress, score, userName, theme, onTheme,
           >
             <i />
           </button>
-          <span className="pill firepill" title={t('streakCard')} aria-label={t('streakDays', { n: liveStreak(progress) })}>
+          <button type="button" className="pill firepill" title={t('skOpen')} aria-label={`${t('skOpen')}: ${t('streakDays', { n: liveStreak(progress) })}`} onClick={() => go('streak')}>
             <Flame lit={activeToday(progress)} /> <b>{liveStreak(progress)}</b>
-          </span>
+          </button>
           <span className="pill" title={t('xpTitle')}>
             XP <b>{progress.xp}</b>
           </span>

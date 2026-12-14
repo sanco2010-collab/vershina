@@ -6,6 +6,8 @@ import { dueMistakes } from '../lib/mistakes'
 import { Avatar } from './Avatar'
 import { StreakCard } from './Streak'
 import { RoadCard } from './RoadCard'
+import { NbDoodle } from './Scene'
+import { useSkin } from '../lib/skin'
 import type { MissionItem } from '../lib/plan'
 
 interface Props {
@@ -13,7 +15,7 @@ interface Props {
   userName: string
   onContinue: (t: Track, i: number) => void
   onSatDate: (d: string) => void
-  onPage: (p: 'map' | 'bank' | 'mistakes' | 'profile') => void
+  onPage: (p: 'map' | 'bank' | 'mistakes' | 'profile' | 'streak') => void
   onBuyFreeze: () => void
   onGoal: (g: { target: number; minutes: number }) => void
   onMission: (m: MissionItem) => void
@@ -27,7 +29,19 @@ const EXTRA: [number, number][] = [
   [70, 60], [190, 40], [420, 30], [520, 70], [580, 130], [140, 110], [470, 220], [300, 200], [250, 240], [360, 230],
 ]
 
+/** Сегодняшняя дата над приветствием: «Понедельник, 14 декабря». */
+function todayLine(lang: string) {
+  try {
+    const s = new Intl.DateTimeFormat(lang === 'kk' ? 'kk-KZ' : lang === 'en' ? 'en-US' : 'ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+    return s.charAt(0).toUpperCase() + s.slice(1)
+  } catch {
+    return ''
+  }
+}
+
 function Constellation() {
+  const skin = useSkin()
+  if (skin === 'nb') return <NbDoodle />
   const d = STARS.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')
   return (
     <svg className="constel" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -61,6 +75,7 @@ export function Home({ progress, userName, onContinue, onSatDate, onPage, onBuyF
       <section className="banner">
         <Constellation />
         <div className="banner-in">
+          <p className="nbdate">{todayLine(lang)}</p>
           <h1>{t('hello', { name: userName })}</h1>
           <p>{t('heroText')}</p>
           {next ? (
@@ -99,7 +114,7 @@ export function Home({ progress, userName, onContinue, onSatDate, onPage, onBuyF
           </dl>
         </div>
 
-        <StreakCard progress={progress} onBuyFreeze={onBuyFreeze} />
+        <StreakCard progress={progress} onBuyFreeze={onBuyFreeze} onOpen={() => onPage('streak')} />
 
         <div className="box tasks">
           <h3>{t('tasksTitle')}</h3>
@@ -142,7 +157,7 @@ export function Home({ progress, userName, onContinue, onSatDate, onPage, onBuyF
             )
           })}
         </div>
-        <div className="box">
+        <div className="box satbox">
           <h3>{t('satDateTitle')}</h3>
           <input
             className="dateinput"

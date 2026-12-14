@@ -97,6 +97,24 @@ export interface Progress {
   words: Record<string, WordState>
   /** Открытые достижения: id → дата. */
   badges: Record<string, string>
+  /** Ударный режим: цель XP на день (10/20/30/50) — серия растёт, когда цель выполнена. */
+  dayGoal: number
+  /** XP, набранные за день. */
+  dayXp: { day: string; xp: number }
+  /** Дни, которые спасла заморозка. */
+  frozenDays: string[]
+  /** Полученные награды серии (3, 7, 14… дней). */
+  streakRewards: number[]
+  /** Праздник серии, который надо показать (после выполнения цели дня). */
+  celebrate: StreakCelebration | null
+}
+
+export interface StreakCelebration {
+  from: number
+  n: number
+  /** Новая награда (дней), если есть. */
+  mile: number | null
+  bonus: number
 }
 
 /** Причина ошибки, которую выбирает ученик. */

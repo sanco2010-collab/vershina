@@ -37,6 +37,11 @@ export const freshProgress = (): Progress => ({
   goal: { target: 1400, minutes: 30 },
   words: {},
   badges: {},
+  dayGoal: 20,
+  dayXp: { day: '', xp: 0 },
+  frozenDays: [],
+  streakRewards: [],
+  celebrate: null,
 })
 
 export const MAX_FREEZES = 2
@@ -184,8 +189,56 @@ export function touchStreak(p: Progress, now = new Date()): Progress {
     streak = p.streak + 1
     left = freezes - missed
   }
-  const activeDays = [...(p.activeDays ?? []).filter(d => d !== today), today].slice(-60)
-  return { ...p, streak, freezes: left, lastActiveDay: today, activeDays, bestStreak: Math.max(p.bestStreak ?? 0, streak) }
+  const activeDays = [...(p.activeDays ?? []).filter(d => d !== today), today].slice(-400)
+  const saved: string[] = []
+  if (missed > 0 && missed <= freezes) for (let k = 1; k <= missed; k++) saved.push(addDays(p.lastActiveDay, k))
+  const frozenDays = saved.length ? [...(p.frozenDays ?? []), ...saved].slice(-120) : p.frozenDays ?? []
+  return { ...p, streak, freezes: left, lastActiveDay: today, activeDays, frozenDays, bestStreak: Math.max(p.bestStreak ?? 0, streak) }
+}
+
+function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split('-').map(Number)
+  return dayString(new Date(y, m - 1, d + n))
+}
+
+/** Цели XP на день и награды за серию (идея из версии сокомандника). */
+export const DAY_GOALS = [10, 20, 30, 50] as const
+export const STREAK_REWARDS: [number, number][] = [
+  [3, 10],
+  [7, 25],
+  [14, 50],
+  [30, 100],
+  [50, 150],
+  [100, 300],
+]
+
+/** XP, набранные сегодня. */
+export const todayXp = (p: Progress, now = new Date()) => (p.dayXp?.day === dayString(now) ? p.dayXp.xp : 0)
+
+/**
+ * Считает XP за день; когда набрана цель дня — серия +1 (один раз в день),
+ * за 3/7/14/30/50/100 дней подряд — бонус XP и праздник.
+ * Вызывается на каждое изменение прогресса (prev → next).
+ */
+export function applyDayGoal(prev: Progress, next: Progress, now = new Date()): Progress {
+  const today = dayString(now)
+  const delta = Math.max(0, (next.xp || 0) - (prev.xp || 0))
+  const had = next.dayXp?.day === today ? next.dayXp.xp : 0
+  let q: Progress = delta ? { ...next, dayXp: { day: today, xp: had + delta } } : next
+  const goal = q.dayGoal || 20
+  if (todayXp(q, now) < goal || q.lastActiveDay === today) return q
+  const from = liveStreak(q, now)
+  q = touchStreak(q, now)
+  let bonus = 0
+  let mile: number | null = null
+  const got = [...(q.streakRewards ?? [])]
+  for (const [m, b] of STREAK_REWARDS)
+    if (q.streak >= m && !got.includes(m)) {
+      got.push(m)
+      bonus += b
+      mile = m
+    }
+  return { ...q, xp: q.xp + bonus, streakRewards: got, celebrate: { from, n: q.streak, mile, bonus } }
 }
 
 /**

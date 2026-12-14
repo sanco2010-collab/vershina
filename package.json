@@ -1,7 +1,7 @@
 {
   "name": "sat-app",
   "private": true,
-  "version": "0.12.0",
+  "version": "0.13.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,9 @@
     "dist:linux": "npm run build && electron-builder --linux AppImage"
   },
   "devDependencies": {
+    "@fontsource/caveat": "^5.3.1",
     "@fontsource/golos-text": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/unbounded": "^5.3.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -71,7 +73,6 @@
       "category": "Education"
     }
   },
-  "dependencies": {},
   "vershina": {
     "updateUrl": "https://sanco2010-collab.github.io/vershina/"
   }

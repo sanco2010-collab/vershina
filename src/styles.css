@@ -752,3 +752,103 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .shtr-light{background:#cbb8ff}
 .shtr-light span{position:absolute;font-family:'Unbounded',system-ui,sans-serif;font-weight:700;font-size:clamp(18px,3.2vw,34px);color:#6b3ff0;opacity:.32;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.vaprev .ava,.vaprev .ava-led,.profhead .ava-led,.profava .ava-led{animation:none}}
+
+
+/* ===== Ударный режим: страница серии и праздник (из версии сокомандника) ===== */
+:root{--hand:var(--display);--mono:var(--display);--grid2:transparent}
+button.firepill{font:inherit;cursor:pointer;border:0}
+button.firepill:hover{filter:brightness(1.15)}
+.box.streak .meter{margin:8px 0 12px}
+.nbdate{margin:0 0 6px;font-weight:700;font-size:14px;color:inherit;opacity:.8}
+.skinpick h3{margin-top:28px}
+.skbolt{flex:none;overflow:visible}
+.skbolt path{stroke-linejoin:round;stroke-linecap:round}
+.skbolt .b1{fill:none;stroke:var(--mut);stroke-width:1.5}
+.skbolt .b2{fill:none;stroke:var(--mut);stroke-width:1;opacity:.55}
+.skbolt.on .b1{fill:var(--gold);stroke:#7a4b00;stroke-width:1.5}
+.skbolt.on .b2{stroke:#7a4b00;opacity:.5}
+:root:not([data-theme=light]) .skbolt.on .b1{stroke:#ffe9a0}
+:root:not([data-theme=light]) .skbolt.on .b2{stroke:#ffe9a0}
+.skbolt.on{filter:drop-shadow(0 0 6px #ffd23f66)}
+/* страница */
+.skhero{display:flex;flex-wrap:wrap;align-items:center;gap:24px;margin:14px 0 26px;padding:22px 26px;background:var(--paper);border:1.5px solid var(--line);border-radius:4px;box-shadow:0 1px 0 var(--line),0 14px 26px -22px #000}
+.skhero>div{flex:1;min-width:240px}
+.skhero>svg{animation:skwig 3s ease-in-out infinite}
+@keyframes skwig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.04)}}
+.sknum{margin:0;font-family:var(--hand);font-size:34px;font-weight:700;line-height:1}
+.sknum b{font-family:var(--mono);font-size:64px;color:var(--gold);margin-right:4px;-webkit-text-stroke:1px #7a4b00}
+.skhero .mut{margin:6px 0}
+.skstatus{font-weight:700;margin:10px 0 4px}
+.skstatus.ok{color:var(--ok)}
+.skxp{font-family:var(--mono);font-size:13px;color:var(--mut);margin:0}
+.skhero .meter i{background:repeating-linear-gradient(-45deg,var(--gold) 0 3px,#ffd23f99 3px 6px)}
+.skgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-bottom:22px}
+.skside{display:grid;gap:22px;align-content:start}
+.skcalhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.skcalhead h3{margin:0}
+.skcalhead .x{width:38px;height:38px;font-size:22px;line-height:1;color:var(--ink)}
+.skweek,.skdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.skweek span{text-align:center;font-family:var(--mono);font-size:12px;color:var(--mut);padding-bottom:4px}
+.skc{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:3px}
+.skc em{font-style:normal;font-family:var(--mono);font-size:12px;color:var(--mut);position:absolute;top:2px;left:4px}
+.skc.empty{border:0}
+.skc.fut{opacity:.45}
+.skc.d{background:color-mix(in srgb,var(--gold) 22%,transparent);border-color:color-mix(in srgb,var(--gold) 60%,transparent)}
+.skc.d em{color:var(--ink)}
+.skc>svg{margin-top:8px}
+.skc.f{background:color-mix(in srgb,#5aa9ff 18%,transparent);border-color:#5aa9ff88}
+.skc.t{outline:2.5px solid var(--pink);outline-offset:-1px}
+.skice{font-style:normal;color:#5aa9ff;font-size:17px;margin-top:8px}
+.sklegend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;margin:12px 0 0}
+.sklegend .skice{margin:0 0 0 10px;font-size:14px}
+.skgoals{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.skgoal{display:grid;gap:2px;padding:10px 12px;text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:6px;color:var(--ink)}
+.skgoal b{font-family:var(--mono);font-size:17px}
+.skgoal span{font-size:13px;color:var(--mut)}
+.skgoal:hover{border-color:var(--az)}
+.skgoal[aria-checked=true]{border:2px solid var(--az);box-shadow:3px 3px 0 color-mix(in srgb,var(--az) 35%,transparent)}
+.skfreeze p{margin:0 0 10px;font-size:14px}
+.skfz{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.skfzi{width:40px;height:40px;display:grid;place-items:center;font-size:22px;border:2px dashed var(--line);border-radius:8px;color:var(--mut);opacity:.5}
+.skfzi.on{opacity:1;border:2px solid #5aa9ff;color:#5aa9ff;background:color-mix(in srgb,#5aa9ff 14%,transparent)}
+.skmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.skm{display:grid;justify-items:center;gap:4px;padding:14px 8px 12px;border:1.5px dashed var(--line);border-radius:6px;text-align:center;opacity:.7}
+.skm.got{opacity:1;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.skmb{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:2px solid var(--line)}
+.skm.got .skmb{border-color:var(--gold)}
+.skmb b{position:absolute;bottom:-6px;right:-8px;font-family:var(--mono);font-size:13px;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:0 6px}
+.skm span{font-weight:700;margin-top:4px}
+.skm small{font-family:var(--mono);color:var(--mut)}
+.skm.got small{color:var(--ok)}
+.skmbar{display:block;width:80%;height:5px;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.skmbar i{display:block;height:100%;background:var(--az)}
+/* праздник */
+.skcele{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(6px);animation:skfade .25s ease-out}
+@keyframes skfade{from{opacity:0}}
+.skcele-in{width:min(440px,100%);text-align:center;display:grid;justify-items:center;gap:8px;padding:28px 26px 24px;background:var(--paper);border:1.5px solid var(--line);border-radius:4px;box-shadow:0 30px 60px -30px #000;background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px);background-size:24px 24px;animation:skpop .45s cubic-bezier(.3,1.4,.6,1)}
+@keyframes skpop{from{transform:scale(.8) rotate(-2deg);opacity:0}}
+.skcele-bolt{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.strike{display:grid;animation:skstrike .7s cubic-bezier(.3,1.5,.6,1) both}
+@keyframes skstrike{0%{transform:translateY(-60px) scale(.4) rotate(-20deg);opacity:0}60%{transform:translateY(6px) scale(1.12) rotate(4deg);opacity:1}100%{transform:none}}
+.strike .skbolt .b1{stroke-dasharray:80;stroke-dashoffset:80;animation:skdraw .6s .15s ease-out forwards}
+@keyframes skdraw{to{stroke-dashoffset:0}}
+.skspark{position:absolute;left:50%;top:50%;width:10px;height:3px;border-radius:2px;background:var(--gold);transform:rotate(var(--a)) translate(0);opacity:0;animation:skspark .6s .45s ease-out forwards}
+.skspark:nth-child(odd){background:var(--pink)}
+@keyframes skspark{0%{opacity:1;transform:rotate(var(--a)) translate(20px)}100%{opacity:0;transform:rotate(var(--a)) translate(92px) scaleX(.4)}}
+.skflip{position:relative;height:72px;width:100%;overflow:hidden;font-family:var(--mono);font-size:64px;font-weight:800;line-height:72px;color:var(--gold);-webkit-text-stroke:1px #7a4b00}
+.skflip span{position:absolute;left:0;right:0}
+.skflip .o{animation:skout .5s .75s cubic-bezier(.6,0,.4,1) forwards}
+.skflip .nw{transform:translateY(100%);animation:skin .5s .75s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes skout{to{transform:translateY(-100%);opacity:0}}
+@keyframes skin{to{transform:none}}
+.skcele h2{font-size:44px;margin:0}
+.skwk{display:flex;gap:6px;margin:6px 0 4px}
+.skwd{display:grid;justify-items:center;gap:4px;width:40px;padding:6px 0;border:1.5px solid var(--line);border-radius:6px;background:var(--paper)}
+.skwd small{font-family:var(--mono);font-size:11px;color:var(--mut)}
+.skwd.t{border-color:var(--pink)}
+.skwd .skice{margin:0;font-size:16px}
+.skdot{width:22px;height:22px;display:block;border:1.5px dashed var(--line);border-radius:50%}
+.skbadge{font-weight:800;color:var(--ok);margin:4px 0}
+.skcele .mut{margin:0 0 8px}
+@media (width<=860px){.skgrid{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.skhero>svg,.strike,.strike .skbolt .b1,.skspark,.skflip span,.skcele,.skcele-in{animation:none!important}.strike .skbolt .b1{stroke-dashoffset:0}.skflip .o{display:none}.skflip .nw{transform:none}}

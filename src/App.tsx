@@ -1,5 +1,6 @@
 import { transition } from './lib/transition'
-import { useEffect, useMemo, useState } from 'react'
+import { StreakCelebrate, StreakPage } from './components/StreakPage'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthScreen } from './components/AuthScreen'
 import { CheckPicker } from './components/CheckPicker'
 import { Bank } from './components/Bank'
@@ -27,7 +28,7 @@ import { I18nContext, makeT, useI18n, type Lang } from './i18n'
 import { loadAccounts, saveAccounts, type AccountStore } from './lib/accounts'
 import {
   applyCheck, applyPlacement, buyFreeze, completeLesson, dailyTasks, dayString, estimateScore, freshProgress, isStageOpen, isUnitOpen,
-  recordAnswer, recordLessonDone, recordMock, toggleSaved, touchStreak,
+  recordAnswer, recordLessonDone, recordMock, toggleSaved, applyDayGoal,
 } from './lib/progress'
 import { checkSession, lessonSession, placementKnown, placementSession, practiceSession, reviewSession, similarSession, topicDrill, vocabQuiz, resultsByUnit, resultsFor, trackTotal, type Session } from './lib/sessions'
 import { loadProgress, saveProgress } from './lib/storage'
@@ -83,7 +84,16 @@ interface LearnerProps {
 
 /** Всё приложение для вошедшего ученика: свой прогресс у каждого аккаунта. */
 function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut }: LearnerProps) {
-  const [progress, setProgress] = useState<Progress>(() => loadProgress(accountId))
+  const [progress, setProgressRaw] = useState<Progress>(() => loadProgress(accountId))
+  /** Любое изменение прогресса проходит через цель XP на день (ударный режим). */
+  const setProgress = useCallback(
+    (u: Progress | ((p: Progress) => Progress)) =>
+      setProgressRaw(prev => {
+        const next = typeof u === 'function' ? u(prev) : u
+        return next === prev ? prev : applyDayGoal(prev, next)
+      }),
+    [],
+  )
   const [view, setView] = useState<View>(() => (progress.placed ? 'page' : 'welcome'))
   const [page, setPage] = useState<Page>('home')
   const [session, setSession] = useState<Session | null>(null)
@@ -96,7 +106,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
   useEffect(() => {
     const g = grantBadges(progress)
     if (!g.earned.length) return
-    setProgress(g.progress)
+    setProgress(p => grantBadges(p).progress)
     setToast({ k: 'badgeToast', vars: { n: g.earned.length } })
   }, [progress])
   const [wrappedOpen, setWrappedOpen] = useState(false)
@@ -147,9 +157,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
 
   const onAnswer = (q: AskedQuestion, ok: boolean, sec: number) => {
     setProgress(p => {
-      const touched = touchStreak(p)
-      if (touched.streak !== p.streak || touched.lastActiveDay !== p.lastActiveDay) setToast({ k: 'streakToast', vars: { n: touched.streak } })
-      let n = recordAnswer(touched, q.id, q.track, ok, new Date(), { sec, src: session?.kind, reviewOf: q.reviewOf })
+      let n = recordAnswer(p, q.id, q.track, ok, new Date(), { sec, src: session?.kind, reviewOf: q.reviewOf })
       if (ok && session?.kind !== 'placement') n = { ...n, xp: n.xp + 10 }
       return withTasks(p, n)
     })
@@ -171,7 +179,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
 
   const finish = (answers: boolean[]): Outcome => {
     const s = session!
-    let n = touchStreak(progress)
+    let n = progress
     let credited: string[] = []
     const correct = answers.filter(Boolean).length
     if (s.kind === 'lesson') {
@@ -225,8 +233,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
     })
   const finishMock = (answers: MockAnswer[], result: MockResult) =>
     setProgress(p => {
-      const touched = answers.length ? touchStreak(p) : p
-      return withTasks(p, recordMock(touched, answers, result))
+      return withTasks(p, recordMock(p, answers, result))
     })
   const toggleSave = (id: string) => setProgress(p => toggleSaved(p, id))
 
@@ -282,11 +289,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
             <Vocab
               progress={progress}
               onGrade={(w, g) =>
-                setProgress(p => {
-                  const touched = touchStreak(p)
-                  if (touched.streak !== p.streak || touched.lastActiveDay !== p.lastActiveDay) setToast({ k: 'streakToast', vars: { n: touched.streak } })
-                  return withTasks(p, applyGrade(touched, w, g))
-                })
+                setProgress(p => withTasks(p, applyGrade(p, w, g)))
               }
               onQuiz={() => start(vocabQuiz(progress))}
             />
@@ -298,6 +301,13 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
           {(page === 'battle' || page === 'leaders') && <Soon kind={page} />}
           {page === 'analytics' && (
             <Analytics progress={progress} score={score} onDrill={(tr, ui) => start(topicDrill(progress, tr, ui))} onPage={goPage} />
+          )}
+          {page === 'streak' && (
+            <StreakPage
+              progress={progress}
+              onGoal={g => setProgress(p => ({ ...p, dayGoal: g }))}
+              onBuyFreeze={() => { setProgress(p => buyFreeze(p)); setToast({ k: 'freezeBought' }) }}
+            />
           )}
           {page === 'profile' && <Profile progress={progress} userName={userName} email={email} onAvatar={a => setProgress(p => ({ ...p, avatar: a }))} onWrapped={() => setWrappedOpen(true)} />}
         </Shell>
@@ -320,6 +330,9 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
       )}
       {view === 'mock' && mockKind && <MockExam key={sessionKey} kind={mockKind} onFinish={finishMock} onExit={() => goPage('mocks')} />}
       {wrappedOpen && <Wrapped progress={progress} userName={userName} onClose={() => setWrappedOpen(false)} />}
+      {view === 'page' && progress.celebrate && (
+        <StreakCelebrate data={progress.celebrate} progress={progress} onClose={() => setProgress(p => ({ ...p, celebrate: null }))} />
+      )}
       {toast && <Toast k={toast.k} vars={toast.vars} />}
     </>
   )

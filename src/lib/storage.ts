@@ -58,6 +58,11 @@ export function loadProgress(accountId: string): Progress {
           ? Object.fromEntries(Object.entries(o.badges as Record<string, unknown>).filter(([, d]) => typeof d === 'string')) as Record<string, string>
           : {},
       bestStreak: Math.max(Number(o?.bestStreak) || 0, Number(o?.streak) || 0),
+      dayGoal: [10, 20, 30, 50].includes(Number(o?.dayGoal)) ? Number(o.dayGoal) : 20,
+      dayXp: o?.dayXp && typeof o.dayXp.day === 'string' ? { day: o.dayXp.day, xp: Math.max(0, Number(o.dayXp.xp) || 0) } : base.dayXp,
+      frozenDays: strings(o?.frozenDays).slice(-120),
+      streakRewards: Array.isArray(o?.streakRewards) ? o.streakRewards.filter((x: unknown) => typeof x === 'number') : [],
+      celebrate: null,
     }
   } catch {
     return freshProgress()
