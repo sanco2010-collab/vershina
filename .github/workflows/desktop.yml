@@ -1,4 +1,5 @@
-# Сборка приложений для Windows и Mac на серверах GitHub (запускается вручную или по тегу v*).
+# Сборка приложений для Windows и Mac на серверах GitHub (вручную или по тегу v*).
+# По тегу v* файлы выкладываются в GitHub Releases — оттуда их можно просто скачать.
 name: desktop
 on:
   workflow_dispatch:
@@ -7,12 +8,13 @@ on:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
-            cmd: npm run dist:win
+            cmd: npm run dist:win -- --publish never
           - os: macos-latest
-            cmd: npm run dist:mac
+            cmd: npm run dist:mac -- --publish never
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -30,3 +32,21 @@ jobs:
           path: |
             release/*.exe
             release/*.dmg
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - run: ls -la files
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Вершина $GITHUB_REF_NAME" \
+            --notes "Mac: скачай файл .dmg. Windows: скачай файл Setup .exe (установщик) или portable .exe (без установки). Приложение потом обновляется само."
