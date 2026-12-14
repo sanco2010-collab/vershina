@@ -36,6 +36,7 @@ export const freshProgress = (): Progress => ({
   mocks: [],
   goal: { target: 1400, minutes: 30 },
   words: {},
+  badges: {},
 })
 
 export const MAX_FREEZES = 2

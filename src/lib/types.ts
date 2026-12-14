@@ -95,6 +95,8 @@ export interface Progress {
   goal: { target: number; minutes: number }
   /** Словарь (Vocabulary 2.0): слово → состояние повторения. */
   words: Record<string, WordState>
+  /** Открытые достижения: id → дата. */
+  badges: Record<string, string>
 }
 
 /** Причина ошибки, которую выбирает ученик. */

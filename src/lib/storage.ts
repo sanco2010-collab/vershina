@@ -52,6 +52,10 @@ export function loadProgress(accountId: string): Progress {
         o?.words && typeof o.words === 'object'
           ? Object.fromEntries(Object.entries(o.words as Record<string, WordState>).filter(([, w]) => w && typeof w.due === 'string' && typeof w.box === 'number'))
           : {},
+      badges:
+        o?.badges && typeof o.badges === 'object'
+          ? Object.fromEntries(Object.entries(o.badges as Record<string, unknown>).filter(([, d]) => typeof d === 'string')) as Record<string, string>
+          : {},
       bestStreak: Math.max(Number(o?.bestStreak) || 0, Number(o?.streak) || 0),
     }
   } catch {

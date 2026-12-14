@@ -8,6 +8,9 @@ import { MockExam, type MockAnswer } from './components/MockExam'
 import { Mocks } from './components/Mocks'
 import { Vocab } from './components/Vocab'
 import { TutorPage } from './components/TutorPage'
+import { Soon } from './components/Soon'
+import { Wrapped } from './components/Wrapped'
+import { grantBadges } from './lib/achievements'
 import { applyGrade } from './lib/vocab'
 import type { MockKind, MockResult } from './lib/mock'
 import { setReason } from './lib/mistakes'
@@ -88,6 +91,14 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
   const [toast, setToast] = useState<{ k: string; vars?: Record<string, number> } | null>(null)
 
   useEffect(() => saveProgress(accountId, progress), [accountId, progress])
+  // новые достижения: записать, дать XP и показать тост
+  useEffect(() => {
+    const g = grantBadges(progress)
+    if (!g.earned.length) return
+    setProgress(g.progress)
+    setToast({ k: 'badgeToast', vars: { n: g.earned.length } })
+  }, [progress])
+  const [wrappedOpen, setWrappedOpen] = useState(false)
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => setToast(null), 2600)
@@ -272,10 +283,11 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
           {page === 'tutor' && (
             <TutorPage progress={progress} onSimilar={qid => start(similarSession(qid))} onDrill={(tr, ui) => start(topicDrill(progress, tr, ui))} />
           )}
+          {(page === 'battle' || page === 'leaders') && <Soon kind={page} />}
           {page === 'analytics' && (
             <Analytics progress={progress} score={score} onDrill={(tr, ui) => start(topicDrill(progress, tr, ui))} onPage={goPage} />
           )}
-          {page === 'profile' && <Profile progress={progress} userName={userName} email={email} onAvatar={a => setProgress(p => ({ ...p, avatar: a }))} />}
+          {page === 'profile' && <Profile progress={progress} userName={userName} email={email} onAvatar={a => setProgress(p => ({ ...p, avatar: a }))} onWrapped={() => setWrappedOpen(true)} />}
         </Shell>
       )}
       {view === 'pick' && <CheckPicker onPick={tracks => start(checkSession(tracks))} onBack={() => setView('page')} />}
@@ -295,6 +307,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
         />
       )}
       {view === 'mock' && mockKind && <MockExam key={sessionKey} kind={mockKind} onFinish={finishMock} onExit={() => goPage('mocks')} />}
+      {wrappedOpen && <Wrapped progress={progress} userName={userName} onClose={() => setWrappedOpen(false)} />}
       {toast && <Toast k={toast.k} vars={toast.vars} />}
     </>
   )
