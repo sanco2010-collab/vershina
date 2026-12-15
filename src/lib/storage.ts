@@ -19,7 +19,17 @@ export function loadProgress(accountId: string): Progress {
   try {
     const raw = localStorage.getItem(progressKey(accountId))
     if (!raw) return freshProgress()
-    const o = JSON.parse(raw)
+    return sanitizeProgress(JSON.parse(raw))
+  } catch {
+    return freshProgress()
+  }
+}
+
+/** Проверяет и чинит прогресс из любого источника (хранилище, файл резервной копии). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function sanitizeProgress(o: any): Progress {
+  try {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return freshProgress()
     const base = freshProgress()
     const n = (v: unknown) => Math.max(1, Number(v) || 1)
     return {
@@ -74,5 +84,29 @@ export function saveProgress(accountId: string, p: Progress) {
     localStorage.setItem(progressKey(accountId), JSON.stringify(p))
   } catch {
     /* хранилище недоступно — работаем без сохранения */
+  }
+}
+
+/** Резервная копия прогресса: файл, который можно перенести на другой компьютер (Windows ↔ Mac). */
+export interface Backup {
+  app: 'vershina'
+  v: 1
+  exportedAt: string
+  name: string
+  progress: Progress
+}
+
+export function makeBackup(name: string, p: Progress, now = new Date()): Backup {
+  return { app: 'vershina', v: 1, exportedAt: now.toISOString(), name, progress: { ...p, celebrate: null } }
+}
+
+/** Читает файл копии. Возвращает прогресс или null, если это не наш файл. */
+export function readBackup(text: string): { name: string; exportedAt: string; progress: Progress } | null {
+  try {
+    const o = JSON.parse(text)
+    if (!o || o.app !== 'vershina' || o.v !== 1 || !o.progress || typeof o.progress !== 'object') return null
+    return { name: typeof o.name === 'string' ? o.name : '', exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : '', progress: sanitizeProgress(o.progress) }
+  } catch {
+    return null
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TRACKS, UNITS, readyUnits } from '../content'
 import { trackName, unitTitle, useI18n } from '../i18n'
+import { canSpeak, speakEn, stopSpeaking } from '../lib/speech'
 import type { ScoreEstimate } from '../lib/ability'
 import { passScore } from '../lib/progress'
 import { nextQuestion, placementKnown, PLACEMENT_MAX, resultsFor, type Session } from '../lib/sessions'
@@ -37,6 +38,7 @@ export function SessionScreen({ session, onFinish, onAnswer, onReason, saved, on
   const [phase, setPhase] = useState<'cards' | 'questions' | 'done'>(session.cards.length ? 'cards' : 'questions')
   const [ci, setCi] = useState(0)
   const [qi, setQi] = useState(0)
+  useEffect(() => stopSpeaking, [qi])
   /** Выбранный, но ещё не проверенный вариант. */
   const [sel, setSel] = useState<number | null>(null)
   /** Проверенный ответ (после нажатия «Проверить»). */
@@ -155,6 +157,11 @@ export function SessionScreen({ session, onFinish, onAnswer, onReason, saved, on
                     ? tr('placementQ', { a: qi + 1, t: trackName(tr, q.track) })
                     : tr('questionN', { a: qi + 1, b: session.questions.length, t: trackName(tr, q.track) })}
                 </span>
+                {q.track !== 'm' && canSpeak() && (
+                  <button className="savebtn listen" onClick={() => speakEn([q.passage, q.question].filter(Boolean).join('. '))} title={tr('listenTitle')}>
+                    🔊 {tr('listen')}
+                  </button>
+                )}
                 <button className="savebtn" aria-pressed={saved.includes(q.id)} onClick={() => onToggleSave(q.id)}>
                   {tr(saved.includes(q.id) ? 'savedQ' : 'saveQ')}
                 </button>

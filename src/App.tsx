@@ -1,4 +1,5 @@
 import { transition } from './lib/transition'
+import { chime, focus } from './lib/focus'
 import { StreakCelebrate, StreakPage } from './components/StreakPage'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthScreen } from './components/AuthScreen'
@@ -110,6 +111,16 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
     setToast({ k: 'badgeToast', vars: { n: g.earned.length } })
   }, [progress])
   const [wrappedOpen, setWrappedOpen] = useState(false)
+  // таймер фокуса: проверяем раз в секунду на любом экране
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (focus.check()) {
+        chime()
+        setToast({ k: 'focusEnd' })
+      }
+    }, 1000)
+    return () => clearInterval(id)
+  }, [])
   useEffect(() => {
     if (!toast) return
     const id = setTimeout(() => setToast(null), 2600)
@@ -309,7 +320,7 @@ function Learner({ accountId, userName, email, theme, onTheme, onLang, onLogOut 
               onBuyFreeze={() => { setProgress(p => buyFreeze(p)); setToast({ k: 'freezeBought' }) }}
             />
           )}
-          {page === 'profile' && <Profile progress={progress} userName={userName} email={email} onAvatar={a => setProgress(p => ({ ...p, avatar: a }))} onWrapped={() => setWrappedOpen(true)} />}
+          {page === 'profile' && <Profile progress={progress} userName={userName} email={email} onRestore={p => { setProgressRaw(p); setToast({ k: 'backupRestored' }) }} onAvatar={a => setProgress(p => ({ ...p, avatar: a }))} onWrapped={() => setWrappedOpen(true)} />}
         </Shell>
       )}
       {view === 'pick' && <CheckPicker onPick={tracks => start(checkSession(tracks))} onBack={() => transition(() => setView('page'))} />}

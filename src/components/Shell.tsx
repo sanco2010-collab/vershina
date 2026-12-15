@@ -7,6 +7,7 @@ import type { Progress } from '../lib/types'
 import { Avatar } from './Avatar'
 import { LangSwitch } from './LangSwitch'
 import { Flame } from './Streak'
+import { FocusTimer } from './FocusTimer'
 import { activeToday, liveStreak } from '../lib/progress'
 import { Logo } from './Scene'
 
@@ -138,6 +139,7 @@ export function Shell({ page, onPage, progress, score, userName, theme, onTheme,
           >
             <i />
           </button>
+          <FocusTimer />
           <button type="button" className="pill firepill" title={t('skOpen')} aria-label={`${t('skOpen')}: ${t('streakDays', { n: liveStreak(progress) })}`} onClick={() => go('streak')}>
             <Flame lit={activeToday(progress)} /> <b>{liveStreak(progress)}</b>
           </button>

@@ -54,6 +54,7 @@ React 19 + TypeScript + Vite, Vitest. No backend yet; progress in localStorage (
 - Screen change animation: `src/lib/transition.ts` `transition(cb)` (two layers slide up, swap screen, slide down; reduced-motion = instant). Used in App start/goPage/exit/startMock.
 - Skins: `src/lib/skin.ts` ('night' default, 'nb' = «Тетрадь в клетку» from teammate, `src/skin-notebook.css` scoped by `:root[data-skin=nb]`; Caveat + JetBrains Mono fonts). Profile → «Оформление». Scene/Logo/Home doodle switch by skin.
 - Streak = daily XP goal (`dayGoal` 10/20/30/50, `applyDayGoal` runs on EVERY setProgress in App via wrapper): goal met → touchStreak, rewards 3/7/14/30/50/100 days (bonus XP), `celebrate` overlay. Page `streak` (`StreakPage.tsx`: calendar, goal, freezes, rewards), opened from the top-bar fire. Use functional setProgress updates (StrictMode).
+- 0.14: focus timer (`src/lib/focus.ts`, `FocusTimer.tsx` in top bar, chime + toast via App ticker), «Слушать» English TTS on R&W questions (`src/lib/speech.ts`), progress backup file (`makeBackup`/`readBackup` in storage.ts, Profile → «Перенос прогресса»; restore bypasses the day-goal wrapper).
 - Desktop downloads: `.github/workflows/desktop.yml` builds Mac .dmg + Windows .exe and publishes GitHub Release v<version> when a new version lands on main.
 - Release: bump version → push to main of github.com/sanco2010-collab/vershina → Pages deploys → desktop apps self-update.
 - `src/components/` — screens. `src/styles.css` — all styles (CSS variables, light/dark via light-dark()).

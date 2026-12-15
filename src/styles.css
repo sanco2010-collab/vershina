@@ -360,7 +360,7 @@ h3{font-weight:700;font-size:17px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.constel .line{stroke-dashoffset:0}.constel .st,.constel .sunstar{opacity:1}}
 .ava{border-radius:50%;display:block}
 .constel{left:28%;width:72%}
-@media(max-width:600px){.topbar>.btn,.topbar .pill:first-of-type{display:none}.constel{left:0;width:100%;opacity:.55}}
+@media(max-width:600px){.topbar>.btn,.topbar .pill:first-of-type:not(.focuspill):not(.firepill){display:none}.constel{left:0;width:100%;opacity:.55}}
 
 /* streak («ударный режим») */
 .flame{flex:none;display:block}
@@ -605,7 +605,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .wlist li.learning .wdot{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 50%,transparent)}
 .wlist li.known .wdot{border-color:var(--ok);background:var(--ok)}
 @media (max-width:600px){.vstats{grid-template-columns:1fr 1fr}.grades .btn{padding-left:6px;padding-right:6px}}
-@media(max-width:430px){.topbar{flex-wrap:nowrap}.topbar .pill:not(.firepill){display:none}.topbar .themetog{flex:none}}
+@media(max-width:430px){.topbar{flex-wrap:nowrap}.topbar .pill:not(.firepill):not(.focuspill){display:none}.topbar .themetog{flex:none}}
 
 /* ---------- English Bridge ---------- */
 .bridge{margin:-6px 0 14px}
@@ -852,3 +852,23 @@ button.firepill:hover{filter:brightness(1.15)}
 .skcele .mut{margin:0 0 8px}
 @media (width<=860px){.skgrid{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.skhero>svg,.strike,.strike .skbolt .b1,.skspark,.skflip span,.skcele,.skcele-in{animation:none!important}.strike .skbolt .b1{stroke-dashoffset:0}.skflip .o{display:none}.skflip .nw{transform:none}}
+
+/* ===== Таймер фокуса, озвучка, перенос прогресса (0.14) ===== */
+.focus{position:relative}
+button.focuspill{font:inherit;cursor:pointer;border:0;display:inline-flex;align-items:center;gap:6px}
+.focuspill.on{background:var(--az);color:#fff}
+.focuspill.on b{color:#fff;font-variant-numeric:tabular-nums}
+.focuspop{position:absolute;right:0;top:calc(100% + 10px);z-index:50;width:260px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 24px 40px -20px #000a;display:grid;gap:10px}
+.focuspop h4{margin:0;font-size:17px}
+.focuspop p{margin:0}
+.focusopts{display:flex;gap:8px}
+.focusopts .btn{flex:1}
+.focusring{--p:0%;width:120px;height:120px;margin:4px auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,var(--paper) 78%,transparent 80%),conic-gradient(var(--az) var(--p),var(--soft) 0)}
+.focusring b{font-size:26px;font-variant-numeric:tabular-nums}
+.focuspop .acts{display:flex;gap:8px;justify-content:center}
+.savebtn.listen{margin-left:auto}
+.backup h3{margin-top:28px}
+.backup .acts{display:flex;flex-wrap:wrap;gap:10px}
+.backupfound{margin-top:14px;max-width:560px}
+.backupfound p{margin:0 0 8px}
+@media (max-width:600px){.focuspop{position:fixed;left:12px;right:12px;top:64px;width:auto}}
