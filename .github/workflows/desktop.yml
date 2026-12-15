@@ -36,8 +36,8 @@ jobs:
           - os: windows-latest
             cmd: npm run dist:win -- --publish never
           # macos-latest (arm64) часто стоит в очереди у GitHub («capacity constraints»),
-          # 2026-12-14: и macos-latest, и macos-15-intel не дождались сервера; пробуем macos-14. .dmg universal.
-          - os: macos-14
+          # 2026-12-15: macos-14 больше не поддерживается, macos-15-intel не дождался сервера; снова macos-latest. .dmg universal.
+          - os: macos-latest
             cmd: npm run dist:mac -- --publish never
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
